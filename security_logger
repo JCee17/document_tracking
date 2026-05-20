@@ -1,0 +1,27 @@
+<?php
+
+class SecurityLogger {
+
+    public static function log($action, $userId = null, $identifier = null, $ip = null) {
+
+        $date = date('Y-m-d H:i:s');
+        $ip = $ip ?? ($_SERVER['REMOTE_ADDR'] ?? 'UNKNOWN');
+
+        $log = [
+            'time' => $date,
+            'action' => $action,
+            'user_id' => $userId,
+            'identifier' => $identifier,
+            'ip' => $ip
+        ];
+
+        $line = json_encode($log) . PHP_EOL;
+
+        $logDir = __DIR__ . '/../storage';
+        if (!is_dir($logDir)) {
+            mkdir($logDir, 0777, true);
+        }
+
+        file_put_contents($logDir . '/security.log', $line, FILE_APPEND);
+    }
+}
